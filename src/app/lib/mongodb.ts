@@ -3,6 +3,8 @@ import { MongoClient, Db } from 'mongodb';
 
 // Retrieve the MongoDB connection string from environment variables
 const MONGODB_URI = process.env.MONGODB_URI || '';
+const MONGODB_DB = process.env.MONGODB_DB || 'amana-bookstore';
+
 if (!MONGODB_URI) {
   throw new Error('Please define the MONGODB_URI environment variable inside .env.local');
 }
@@ -21,8 +23,9 @@ export async function connectToDatabase() {
   // If no cached connection, create a new one
   const client = await MongoClient.connect(MONGODB_URI);
   
-  // The database name is extracted from the URI
-  const db = client.db();
+  // Use explicit database name (from env or default) so seed scripts and services
+  // target the same database regardless of the connection string's default DB.
+  const db = client.db(MONGODB_DB);
 
   // Cache the new connection
   cachedClient = client;
